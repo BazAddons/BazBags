@@ -6,7 +6,11 @@ manual-changelog:
 
 ignore:
   - .git
+  - .github
   - .gitignore
+  - .gitattributes
   - .pkgmeta
-  - LICENSE
+  - .release
+  - tests
+  - README.md
   - CHANGELOG.md

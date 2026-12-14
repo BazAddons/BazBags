@@ -1,17 +1,21 @@
-# BazBags Changelog
+# BazBags
 
-## 077 — Fixed the stutter when picking up currency
+## 078: A new BazBags
 
-**No more hitch when you gain currency.** Flying through Voidlight Marl
-orbs (or picking up any currency) froze the game for about a second,
-even with the bag closed. BazBags raised Blizzard's "Show on Backpack"
-limit in a way that made Blizzard's own currency code do a thousand
-times more work on every currency update. The limit is still lifted, but
-the extra work is gone.
+BazBags has been rebuilt from the ground up. It stands on its own now: nothing else to install. Settings start fresh.
 
-**Plays nicer with other bag addons.** Slots are now fully hidden when
-the panel is closed, so addons that decorate bag slots (item level
-overlays, for example) no longer scan BazBags' slots after every loot.
+**Looks like the game's own bag.** The window is built from the game's combined backpack: its frame, search box, clean-up button, money display and item slots. Quality borders, stack counts, cooldowns, the new-item glow and every click work just as they do in the game's bags.
 
-**Blizzard's currency window loads on its own schedule again.** BazBags
-no longer forces it to load at login.
+**Categories whose names always fit.** Hearthstone, Consumable, Quest, Bag, Key, Other and Junk, with Equipment (weapon, armor, ammo) and Crafting (reagent, trade goods, recipe) in sections you can fold. A category is given room for its whole name, and short categories move up to fill the end of a row, so nothing is cut off and little space goes to waste.
+
+**Your own categories.** Shift+right-click an item to move it to any category, or to a new one you name. It stays there.
+
+**Hidden.** Hide things you always carry, like your hearthstone. They stay out of sight until you middle-click the portrait, and go away again when you close the bag.
+
+**Profession bags.** What's in an herb pouch, enchanting bag or quiver gets its own category (a setting). Its free slots sit beside the others under Empty, with a greyed icon of what it holds, and the title counts only slots that take anything.
+
+**The portrait.** Left-click to show your bag slots and swap bags, middle-click to show hidden items, right-click for settings.
+
+**Settings.** Width, background opacity (100% is fully solid), window size, lock position, free slots in the title, and the free slot at the end of the bag.
+
+`/bbg` still opens the settings, and `/bbg open` opens your bags.

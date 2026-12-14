@@ -1,20 +1,28 @@
-## Interface: 120100
+## Interface: 16001, 120105
 ## Title: BazBags
-## Notes: Lightweight unified bag panel with collapsible sections per bag type
+## Notes: All your bags in one window that looks like the game's own, sorted into categories whose names always fit.
 ## Author: Baz4k
-## Version: 077
-## X-License: GPL v2
-## Category: Baz Suite
-## X-Category: Bags & Inventory
+## Version: 078
+## X-License: GPL-2.0-or-later
+## X-Copyright: Copyright (C) 2026 Baz Studios LLC
+## X-Website: https://github.com/BazAddons/BazBags
 ## X-Curse-Project-ID: 1525946
-## Dependencies: BazCore
-## IconTexture: 5160585
+## Category: Bags & Inventory
 ## SavedVariables: BazBagsDB
+## OptionalDeps: LibSharedMedia-3.0
+## IconTexture: Interface\Icons\INV_Misc_Bag_08
 
+Libs/BazSettings.lua
+Libs/BazLauncher.lua
+Libs/BazShared.lua
+Libs/BazHost.lua
 Core.lua
 Categories.lua
-Layouts.lua
-Bag.lua
-CategoriesPage.lua
-Tooltip.lua
-UserGuide.lua
+Pack.lua
+Settings.lua
+Window.lua
+BagSlots.lua
+Menu.lua
+Hooks.lua
+Options.lua
+Launcher.lua
