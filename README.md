@@ -6,7 +6,7 @@ All your bags in one window that looks like the game's own, sorted into categori
 - **Categories that fit:** Hearthstone, Consumable, Quest, Bag, Junk and more, with Equipment (weapon, armor, ammo) and Crafting (reagent, trade goods, recipe) in sections you can fold. Categories are packed so every name fits: a short category with a long name moves to the end of a row with room for it.
 - **Your own categories:** Shift+right-click an item to move it to any category, or to a new one of your own. It stays there.
 - **Hidden:** hide things you always carry, like your hearthstone. They stay out of sight until you middle-click the portrait, and go away again when you close the bag.
-- **Profession bags:** an herb pouch, enchanting bag or quiver gets its own category under the bag's name (a setting), and its free slots get their own slot under Empty, with a greyed icon of what it holds, such as an herb.
+- **Profession bags:** an herb pouch, enchanting bag or quiver gets its own category under the bag's name (a setting), and its free slots get their own slot under Empty, with a grayed icon of what it holds, such as an herb.
 - **Free slots:** one empty slot at the end, showing how many are free.
 
 - **Bag slots:** left-click the portrait to show your equipped bags and swap them. Middle-click it to open or fold Hidden; right-click for settings.

@@ -2,13 +2,13 @@
 ## Title: BazBags
 ## Notes: All your bags in one window that looks like the game's own, sorted into categories whose names always fit.
 ## Author: Baz4k
-## Version: 078
+## Version: 079
 ## X-License: GPL-2.0-or-later
 ## X-Copyright: Copyright (C) 2026 Baz Studios LLC
 ## X-Website: https://github.com/BazAddons/BazBags
 ## X-Curse-Project-ID: 1525946
 ## Category: Bags & Inventory
-## SavedVariables: BazBagsDB
+## SavedVariables: BazBagsDB, BazErrorsDB
 ## OptionalDeps: LibSharedMedia-3.0
 ## IconTexture: Interface\Icons\INV_Misc_Bag_08
 
@@ -26,3 +26,4 @@ Menu.lua
 Hooks.lua
 Options.lua
 Launcher.lua
+UserGuide.lua

@@ -15,6 +15,8 @@ local C, Pack, Window = host.Categories, host.Pack, host.Window
 check(host:IsReady(), "initialized")
 check(SlashCmdList.BAZBAGS, "slash command registered")
 check(host._optionsTables["BazBags-General"].func().args.columns, "settings page")
+check(host._userGuides and host._userGuides.BazBags and #host._userGuides.BazBags.pages >= 5, "user manual written")
+check(#host:UserGuideProblems(host.name) == 0, "every setting the manual names exists")
 
 -- Packing: a name never gets less room than it needs, and a short
 -- category is pulled up to the end of a row that has room for its name.
@@ -84,11 +86,11 @@ check(Slot(0, 7).count == 17, "free slot count")  -- 10 in bag 0 + 7 in bag 1, n
 check(frame.title == "Backpack - 17 Free", "title leaves out the pouch's free slots")
 
 -- The herb pouch: its herbs under its own name, and its free slot in
--- Empty beside the other, with a greyed herb on it.
+-- Empty beside the other, with a grayed herb on it.
 local herb, pouchFree = Slot(2, 1), Slot(2, 2)
 check(herb:IsShown() and Window.pouches[1].name == "Herb Pouch" and #Window.pouches[1].items == 1, "herb under Herb Pouch")
 check(pouchFree:IsShown() and pouchFree.count == 3, "pouch's free slot shown with its own count")
-check(pouchFree.EmptyBagIcon.texture == 134190 or pouchFree.EmptyBagIcon.tex == 134190 or pouchFree.EmptyBagIcon.file == 134190, "greyed herb on the pouch's free slot")
+check(pouchFree.EmptyBagIcon.texture == 134190 or pouchFree.EmptyBagIcon.tex == 134190 or pouchFree.EmptyBagIcon.file == 134190, "grayed herb on the pouch's free slot")
 local pp, fp = pouchFree.points[1], Slot(0, 7).points[1]
 check(pp[5] == fp[5] and pp[4] == fp[4] + 37 + 4, "next to the other free slot")
 host:Set("pouchCategory", false)
@@ -239,5 +241,32 @@ check(Window:IsShown() and TestStockBags == nil, "ours again when on")
 -- A vendor closing closes the bags.
 TestFire("MERCHANT_CLOSED")
 check(not Window:IsShown(), "closes with the vendor")
+
+-- Upgrade arrows: the two-hander beats what's worn, the chest doesn't.
+TestGear = { ["item:200"] = { "INVTYPE_2HWEAPON", 20 }, ["item:201"] = { "INVTYPE_CHEST", 8 },
+             ["item:900"] = { "INVTYPE_2HWEAPON", 15 }, ["item:901"] = { "INVTYPE_CHEST", 12 } }
+C_Item.GetItemInfo = function(link)
+    local g = TestGear[link]
+    if not g then return nil end
+    return "Gear", link, 2, g[2], 1, "", "", 1, g[1]
+end
+C_Item.GetDetailedItemLevelInfo = function(link) return TestGear[link] and TestGear[link][2] end
+TestEquipped[16] = { link = "item:900" }
+TestEquipped[5] = { link = "item:901" }
+local canUse = true
+C_PlayerInfo = { CanUseItem = function() return canUse end }
+OpenAllBags()
+TestAdvance(0.1)
+local function Arrow(button) return button.bazUpgradeMark and button.bazUpgradeMark:IsShown() end
+check(Arrow(sword) and sword.bazUpgrade.level == 20 and sword.bazUpgrade.current == 15, "upgrade arrow on the better weapon")
+check(not Arrow(chest), "no arrow on a worse chest")
+host:Set("upgradeArrows", false)
+TestAdvance(0.1)
+check(not Arrow(sword), "arrows switched off")
+host:Set("upgradeArrows", true)
+canUse = false
+Window:Refresh()
+check(not Arrow(sword), "no arrow on gear you can't use")
+canUse = true
 
 print("smoke test passed")

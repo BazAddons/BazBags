@@ -1,5 +1,11 @@
 # BazBags
 
+## 079: Upgrade arrows
+
+- Gear in your bags that beats what you wear in that slot gets a green arrow in its corner, the same one the quest reward window uses. It only marks gear you can use. Point at it to see both item levels. Turn it off with Mark upgrades on the General page.
+- A user manual in the settings covers everything BazBags does.
+- Error reports are now shared with the other Baz addons, in a report window you can copy from.
+
 ## 078: A new BazBags
 
 BazBags has been rebuilt from the ground up. It stands on its own now: nothing else to install. Settings start fresh.
@@ -12,7 +18,7 @@ BazBags has been rebuilt from the ground up. It stands on its own now: nothing e
 
 **Hidden.** Hide things you always carry, like your hearthstone. They stay out of sight until you middle-click the portrait, and go away again when you close the bag.
 
-**Profession bags.** What's in an herb pouch, enchanting bag or quiver gets its own category (a setting). Its free slots sit beside the others under Empty, with a greyed icon of what it holds, and the title counts only slots that take anything.
+**Profession bags.** What's in an herb pouch, enchanting bag or quiver gets its own category (a setting). Its free slots sit beside the others under Empty, with a grayed icon of what it holds, and the title counts only slots that take anything.
 
 **The portrait.** Left-click to show your bag slots and swap bags, middle-click to show hidden items, right-click for settings.
 

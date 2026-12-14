@@ -92,6 +92,22 @@ local function Try(button, method, ...)
     if fn then pcall(fn, button, ...) end
 end
 
+-- Set when an item's details were still loading, so the arrow is checked
+-- again once the game has them.
+local upgradesPending = false
+
+-- The green upgrade arrow, BazLib's shared one.
+local function UpdateUpgrade(button, info)
+    local Upgrades = private.BazShared and private.BazShared.Upgrades
+    if not Upgrades then return end
+    local upgrade
+    if host:Get("upgradeArrows") and info and info.hyperlink then
+        upgrade = Upgrades.Check(info.hyperlink)
+        if upgrade == false then upgradesPending = true end
+    end
+    Upgrades.Mark(button, upgrade)
+end
+
 -- The same steps the game's own bags take for each slot.
 local function UpdateSlot(button, bag, slot, info, quest)
     local texture = info and info.iconFileID
@@ -112,6 +128,7 @@ local function UpdateSlot(button, bag, slot, info, quest)
     Try(button, "SetReadable", info and info.isReadable)
     Try(button, "CheckUpdateTooltip", GameTooltip:GetOwner())
     Try(button, "SetMatchesSearch", not (info and info.isFiltered))
+    UpdateUpgrade(button, info)
 end
 
 ---------------------------------------------------------------------------
@@ -196,7 +213,7 @@ end
 
 -- Every slot, sorted into categories. Returns items[key] and the free
 -- slots (the first of them is the one shown).
--- What each kind of profession bag holds, drawn greyed out on its free
+-- What each kind of profession bag holds, drawn grayed out on its free
 -- slot so you can tell it from the free slots that take anything. The
 -- game names a bag's kind by a bit in its family; a kind not listed here
 -- keeps the game's own look, the bag's icon.
@@ -576,11 +593,15 @@ end
 local events = CreateFrame("Frame")
 for _, event in ipairs({ "BAG_UPDATE", "BAG_UPDATE_DELAYED", "BAG_UPDATE_COOLDOWN", "ITEM_LOCK_CHANGED",
     "INVENTORY_SEARCH_UPDATE", "MERCHANT_SHOW", "MERCHANT_CLOSED", "BAG_NEW_ITEMS_UPDATED", "QUEST_ACCEPTED",
-    "UNIT_QUEST_LOG_CHANGED", "PLAYER_MONEY" }) do
+    "UNIT_QUEST_LOG_CHANGED", "PLAYER_MONEY", "GET_ITEM_INFO_RECEIVED" }) do
     pcall(events.RegisterEvent, events, event)
 end
 events:SetScript("OnEvent", function(_, event)
-    if event == "PLAYER_MONEY" then Window:UpdateMoney() else Window:QueueRefresh() end
+    if event == "PLAYER_MONEY" then Window:UpdateMoney()
+    elseif event == "GET_ITEM_INFO_RECEIVED" then
+        -- Only worth a redraw when an arrow was waiting on it.
+        if upgradesPending then upgradesPending = false; Window:QueueRefresh() end
+    else Window:QueueRefresh() end
 end)
 
 local LOOK = { bgOpacity = true, scale = true, locked = true }
