@@ -1,5 +1,7 @@
 # BazBags
 
+[![Forever 1.60.1](https://img.shields.io/badge/Forever-1.60.1-c69b3a)](https://www.curseforge.com/wow/addons/bazbags) [![Retail 12.1.7](https://img.shields.io/badge/Retail-12.1.7-0074e0)](https://www.curseforge.com/wow/addons/bazbags) [![Latest Release](https://img.shields.io/github/release-date/BazAddons/BazBags?label=Latest%20Release&color=2ea44f)](https://github.com/BazAddons/BazBags/releases/latest) [![website bazaddons.com](https://img.shields.io/badge/website-bazaddons.com-e8590c)](https://bazaddons.com)
+
 All your bags in one window that looks like the game's own, sorted into categories whose names always fit.
 
 - **The game's look:** built from the game's own bag frame, search box, item slots and money display. Quality borders, stack counts, cooldowns, the new-item glow, and every click work exactly as in the game's bags.
