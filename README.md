@@ -15,4 +15,4 @@ Opens from the B key, the bag buttons and at vendors. `/bazbags open` opens it t
 
 Shared code comes from [BazLib](https://github.com/BazAddons/BazLib), copied in. Nothing else to download.
 
-Licensed under GPL-2.0-or-later.
+Licensed under the MIT License.
