@@ -501,6 +501,21 @@ function Window:Build()
     if frame.SetPortraitTextureSizeAndOffset then frame:SetPortraitTextureSizeAndOffset(36, -4, 1) end
     if frame.SetTitleOffsets then frame:SetTitleOffsets(35) end
     if frame.SetPortraitToAsset then frame:SetPortraitToAsset("Interface\\Icons\\INV_Misc_Bag_08") end
+    -- A dark disc behind the portrait. The ring's inside edge is a soft
+    -- shadow meant to sit over a background, and ours starts below the
+    -- ring, so without this the world shows through around the icon.
+    local portrait = frame.GetPortrait and frame:GetPortrait()
+    if portrait then
+        local disc = frame:CreateTexture(nil, "BACKGROUND", nil, -7)
+        disc:SetColorTexture(0, 0, 0, 1)
+        disc:SetSize(34, 34)
+        local round = frame:CreateMaskTexture()
+        round:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+        round:SetAllPoints(disc)
+        disc:AddMaskTexture(round)
+        disc:SetPoint("CENTER", portrait, "CENTER")
+        frame.portraitDisc = disc
+    end
     if frame.CloseButton then frame.CloseButton:SetScript("OnClick", function() Window:Hide() end) end
     table.insert(UISpecialFrames, "BazBagsFrame")
 

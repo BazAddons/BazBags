@@ -1,5 +1,12 @@
 # BazBags
 
+## 080: Retail look
+
+- On Retail, the bag icon sits centered in its ring, on a dark disc, so the world no longer shows through behind it.
+- On Retail, the settings window and the BazSkin trim are gray, to match Retail's own windows. Forever looks the same as before.
+- Works with Retail 12.1.7.
+- Now under the MIT License.
+
 ## 079: Upgrade arrows
 
 - Gear in your bags that beats what you wear in that slot gets a green arrow in its corner, the same one the quest reward window uses. It only marks gear you can use. Point at it to see both item levels. Turn it off with Mark upgrades on the General page.
