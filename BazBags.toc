@@ -7,6 +7,7 @@
 ## X-Copyright: Copyright (C) 2026 Baz Studios LLC
 ## X-Website: https://github.com/BazAddons/BazBags
 ## X-Curse-Project-ID: 1525946
+## X-Wago-ID: qKQgYkNx
 ## Category: Bags & Inventory
 ## SavedVariables: BazBagsDB, BazErrorsDB
 ## OptionalDeps: LibSharedMedia-3.0
