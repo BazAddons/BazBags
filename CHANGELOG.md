@@ -1,5 +1,5 @@
 # BazBags
 
-## 081: Retail frames
+## 082
 
-- On Retail, the gray window frames were missing from the last download. They're included now.
+- WoW Forever only from now on. I can't give Retail the time to keep it polished, so I've stopped supporting it.
