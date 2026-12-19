@@ -28,7 +28,6 @@ host:RegisterUserGuide(host.name, {
             { type = "table", columns = { "Part", "What it does" }, rows = {
                 { "Title", "Says how many slots are free, as in Backpack - 4 Free, or Backpack - Full." },
                 { "Search box", "The game's bag search. Items that don't match are dimmed." },
-                { "Clean up button", "The game's own Clean Up Bags, at the right of the search box. It tidies and stacks the items in your actual bags." },
                 { "Money", "Your gold, silver and copper, along the bottom." },
                 { "Portrait", "The bag icon in the top-left corner. Click it for bag slots, hidden items and settings (see below)." },
             } },
@@ -41,6 +40,24 @@ host:RegisterUserGuide(host.name, {
             { type = "h3", text = "Moving it" },
             { type = "paragraph", text = "Drag the window by its frame to put it where you like. It remembers the spot, and it can't be dragged off the screen. Turn on {setting:locked} to stop it moving by accident." },
             { type = "note", style = "tip", text = "BazBags opens and rearranges in combat like any other window, so you can grab a potion mid-fight." },
+        } },
+
+        { title = "Item tools and repairs", blocks = {
+            { type = "paragraph", text = "Click an ability beside Search, then choose an item in your backpack. **Decipher** uses Comprehend Scroll on untranslated scrolls. **Pick Lock** opens locked items. **Disenchant** destroys the selected equipment for enchanting materials. Only learned abilities appear, and they stay hidden in combat." },
+            { type = "paragraph", text = "The icons beside your coins show equipped gear. Fully repaired items keep their original colors. Damaged items turn gray beneath a green (75–99%), yellow (50–74%), orange (25–49%) or red (1–24%) tint. Strong red means broken. Hover for exact durability, overall equipment durability and the repair cost when available." },
+            { type = "paragraph", text = "Use the repair controls in the merchant window to repair individual items or all your gear." },
+        } },
+
+        { title = "Bank and bank alt", blocks = {
+            { type = "paragraph", text = "Point to a tab on the left edge to see its name. Click Bank to slide your bank out beside your bags, then click the same tab to close it. Scroll the item rows with your mouse wheel or drag the scrollbar. The drawer follows your backpack’s height and widens when extra columns save space on screen." },
+            { type = "paragraph", text = "With {setting:useBank} on, visiting a banker opens both your bags and the live character bank. Drag items between slots, or right-click an item to transfer it. The row above the items shows your bank bags. Drag a bag onto an empty slot to equip it. Hover over the **first padlock** to see the price. Click it to open the game's bank, then use its purchase button and confirm there. BazBags returns after the purchase. If you cancel, reopen your bags to return. Turn this setting off to use the game's bank for account banking." },
+            { type = "paragraph", text = "Away from a banker you can inspect the items you last saw there. The time shown is the last visit on this character. You cannot move items from a saved view." },
+            { type = "paragraph", text = "The drawers share your backpack categories, sorting and folded sections. Shift+right-click to change an item’s category across all views, even from a saved view. **Empty** groups free slots and shows separate counts for profession bags. At a banker, drop an item on a compatible free slot to deposit it." },
+            { type = "h3", text = "Guild Bank" },
+            { type = "paragraph", text = "Open a tab at the guild bank to save a read-only copy for this character. Use **Guild Bank** beside your backpack to review it and **Next tab** to cycle through saved tabs. The footer shows when you last viewed the selected tab on the left and the latest recorded guild balance on the right. Your withdrawal limit may be lower. Use the game’s guild bank window for deposits, withdrawals and logs." },
+            { type = "h3", text = "Bank alt" },
+            { type = "paragraph", text = "On your bank alt, open the **Bank** tab in BazBags settings and click **Use this character**. A banker visit records the bank. This turns on {setting:showBankAlt} for your other characters. You can turn it off without clearing your selection. You can also choose a character already recorded on this computer under {setting:bankAlt}. The footer shows when you last viewed the selected bags or bank on the left and the alt’s last recorded carried money on the right. The tab stays hidden on the alt itself." },
+            { type = "paragraph", text = "At a mailbox, click **Mail to Bank Alt** to open a message addressed to your selected character. Right-click items in your bags to attach them. For gold only, enter a subject and amount. You can edit the subject to help sort your mail. Review the parcel and click **Send**. For another recipient or C.O.D., use **Send Mail**. Finish or clear any existing draft first. The tab only appears when the bank alt is enabled and its name is unambiguous for this character." },
         } },
 
         { title = "Categories", blocks = {
@@ -121,25 +138,42 @@ host:RegisterUserGuide(host.name, {
         } },
 
         { title = "Settings", blocks = {
-            { type = "paragraph", text = "Open the settings with **/bazbags**, by right-clicking the portrait, or by clicking the minimap button. Changes apply right away." },
+            { type = "paragraph", text = "Open settings with **/bazbags**, by right-clicking the bag portrait or by using the launcher. Choose **General**, **Window**, **Bank**, **Tools** or **Drawers**. Changes apply right away. Turning off a feature keeps its individual preferences." },
             { type = "h3", text = "General" },
             { type = "table", columns = { "Setting", "What it does" }, rows = {
                 { "{setting:enabled}", "Opens BazBags instead of the game's bags. Untick to have the game's bags back. The other settings are grayed out while it is off." },
-                { "{setting:columns}", "How many slots fit across the window, from 6 to 20." },
                 { "{setting:showEmpty}", "One empty slot at the end, showing how many slots are free." },
                 { "{setting:pouchCategory}", "What's in an herb pouch or other profession bag shows under the bag's name." },
-                { "{setting:upgradeArrows}", "A green arrow on gear you can use that beats what you wear in that slot. Point at it to see both item levels." },
-                { "{setting:titleFree}", "Backpack - 4 Free in the title. Untick for just Backpack." },
+                { "{setting:groupItems}", "Turn off for one grid. Hidden items stay hidden and your category assignments are saved." },
+                { "{setting:categoryLabels} and {setting:sectionRules}", "Choose whether to show names and divider lines." },
+                { "{setting:sortItems}", "Turn off to keep slot order in each group." },
+                { "{setting:categoryMenu}", "Enable the Shift+right-click shortcut for changing categories." },
+                { "{setting:titleFree}", "Show free space beside the backpack or character name. Bank Alt shows the count for the selected Bags or Bank tab." },
             } },
+            { type = "paragraph", text = "Use {setting:launcherMode} to choose **Minimap button**, **Addon compartment menu** or **Off**. Left-click the launcher for settings or right-click to open your bags. Slash commands always work." },
             { type = "h3", text = "Window" },
             { type = "table", columns = { "Setting", "What it does" }, rows = {
+                { "{setting:layout}", "Manual uses your saved width. Landscape, Square and Portrait adjust the columns as your bag fills or you fold sections. The shape depends on what fits. Scroll the items if the bag reaches the screen height." },
+                { "{setting:columns}", "Slots across in Manual layout, from 6 to 20. Switching layouts keeps your chosen width." },
                 { "{setting:bgOpacity}", "How see-through the background is. 100% is fully solid. The border and your items always stay solid." },
                 { "{setting:scale}", "Makes the whole window, slots and text, bigger or smaller, from 60% to 150%." },
                 { "{setting:bagSlots}", "The row of equipped bags under the search box." },
                 { "{setting:locked}", "Stops the window being dragged." },
+                { "{setting:showSearch}", "Hide the search box and clear its current filter." },
+                { "{setting:portraitShortcuts}", "Use the portrait for bag slots, hidden items and settings." },
+                { "{setting:autoVendor} and {setting:autoMail}", "Choose when to open the backpack automatically." },
+                { "{setting:autoClose}", "Close the backpack when you leave a shop, bank or mailbox." },
             } },
-            { type = "h3", text = "Launcher" },
-            { type = "paragraph", text = "{setting:launcherMode} chooses where BazBags opens from: a **Minimap button**, the **Addon compartment menu**, or **Off**. Click the button for settings, or right-click it to open your bags. Slash commands always work, even with the launcher off." },
+            { type = "h3", text = "Bank" },
+            { type = "paragraph", text = "Turn off {setting:useBank} to hide the Bank tab and use the game's bank. Bank Alt works independently. Turn on {setting:showBankAlt} and choose a character under {setting:bankAlt}. You can also click **Use this character** while playing the alt." },
+            { type = "paragraph", text = "Use {setting:autoBank} to open the drawer at a banker and {setting:bankSnapshot} to see it elsewhere. The {setting:bankBagSlots} row includes the optional {setting:bankPurchase}." },
+            { type = "paragraph", text = "Choose {setting:altMoney} and {setting:mailToAlt} for your bank alt. Use {setting:showGuildBank} to control guild recording and visibility. Customize the tab with {setting:guildBanner} and {setting:guildMoney}." },
+            { type = "h3", text = "Tools" },
+            { type = "paragraph", text = "Use {setting:itemAbilities} to control all three shortcuts or choose {setting:decipher}, {setting:pickLock} and {setting:disenchant} individually. Choose {setting:showMoney} and {setting:footerRule} for the footer. Turn off both money and equipment icons to remove the footer." },
+            { type = "paragraph", text = "Adjust backpack indicators with {setting:upgradeArrows}, {setting:questMarks}, {setting:newMarks} and {setting:junkMarks}." },
+            { type = "paragraph", text = "With {setting:durability} enabled, choose {setting:durabilityTint} and {setting:gearTooltip}. Tooltips can include {setting:overallDurability} and {setting:repairCost}." },
+            { type = "h3", text = "Drawers" },
+            { type = "paragraph", text = "Use {setting:animateDrawers} for sliding motion and {setting:wideDrawers} for extra columns. Choose {setting:showTimestamps}, {setting:accessLabel} and {setting:bankHints} to control drawer text. {setting:tabHover} and {setting:tabSelection} work independently." },
         } },
 
         { title = "Slash commands", blocks = {
@@ -154,10 +188,9 @@ host:RegisterUserGuide(host.name, {
 
         { title = "Good to know", blocks = {
             { type = "list", items = {
-                "BazBags shows your backpack and the bags you carry. The bank still opens in the game's own window.",
-                "The clean up button moves items around inside your real bags. The window is already sorted, so you only need it to tidy up stacks.",
+                "The game saves these local snapshots at logout or when you reload the interface. They can be out of date until you play that character again.",
                 "Your own categories, moved and hidden items, folded sections and the window's position are all saved between sessions.",
-                "Every click on an item behaves as it does in the game's bags, so your old habits keep working.",
+                "Your backpack stays usable while you browse a saved bank or alt.",
             } },
         } },
     },

@@ -14,7 +14,7 @@ local host = BazBags
 local C, Pack, Window = host.Categories, host.Pack, host.Window
 check(host:IsReady(), "initialized")
 check(SlashCmdList.BAZBAGS, "slash command registered")
-check(host._optionsTables["BazBags-General"].func().args.columns, "settings page")
+check(host._optionsTables["BazBags-Window"].func().args.columns, "settings page")
 check(host._userGuides and host._userGuides.BazBags and #host._userGuides.BazBags.pages >= 5, "user manual written")
 check(#host:UserGuideProblems(host.name) == 0, "every setting the manual names exists")
 
@@ -69,7 +69,16 @@ host:Set("titleFree", true)
 TestAdvance(0.1)
 check(frame.title == "Backpack - 17 Free", "count back on")
 check(frame.search and frame.search.template == "BagSearchBoxTemplate", "game's search box")
-check(frame.money and frame.money.template == "ContainerMoneyFrameTemplate", "game's money display")
+check(frame.money and frame.money.template == "SmallMoneyFrameTemplate", "game's money display")
+for _, key in ipairs({"groupItems", "sortItems", "categoryLabels", "sectionRules", "categoryMenu", "newMarks", "questMarks", "junkMarks"}) do
+    host:Set(key, false)
+end
+TestAdvance(.1)
+check(not next(Window.shownSections) and BazBagsSlot10_1:IsShown() and BazBagsSlot11_1:IsShown(), "flat inventory")
+for _, key in ipairs({"groupItems", "sortItems", "categoryLabels", "sectionRules", "categoryMenu", "newMarks", "questMarks", "junkMarks"}) do
+    host:Set(key, true)
+end
+TestAdvance(.1)
 
 local function Slot(bag, slot) return _G[("BazBagsSlot%d_%d"):format(bag + 10, slot)] end
 local hearth, food, sword, chest, cloth, junk = Slot(0, 1), Slot(0, 2), Slot(0, 4), Slot(0, 5), Slot(0, 6), Slot(1, 1)
@@ -124,7 +133,7 @@ check(not frame.moving, "locked window doesn't move")
 host:Set("locked", false)
 frame.scripts.OnDragStart(frame)
 check(frame.moving, "unlocked window moves")
-check(host._optionsTables["BazBags-General"].func().args.bgOpacity, "on the settings page")
+check(host._optionsTables["BazBags-Window"].func().args.bgOpacity, "on the settings page")
 
 -- The portrait: left-click shows the bag slots, middle-click opens Hidden,
 -- right-click opens settings.

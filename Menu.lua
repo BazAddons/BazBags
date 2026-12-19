@@ -51,10 +51,16 @@ Menu.Choices = Choices
 
 function Menu:Open(owner, bag, slot)
     local info = C_Container.GetContainerItemInfo(bag, slot)
+    local quest = info and C_Container.GetContainerItemQuestInfo and C_Container.GetContainerItemQuestInfo(bag, slot)
+    self:OpenItem(owner, info, quest and quest.isQuestItem)
+end
+
+function Menu:OpenItem(owner, info, isQuest)
+    if not host:Get("categoryMenu") then return end
     local itemID = info and info.itemID
     if not (itemID and MenuUtil and MenuUtil.CreateContextMenu) then return end
     local pinned = C.PinFor(itemID)
-    local current = C.Classify(info)
+    local current = C.Classify(info, isQuest)
     MenuUtil.CreateContextMenu(owner, function(_, root)
         root:CreateTitle("Move to category")
         for _, key in ipairs(Choices()) do
