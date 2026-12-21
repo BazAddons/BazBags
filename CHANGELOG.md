@@ -1,6 +1,6 @@
 # BazBags
 
-## Unreleased
+## 084
 
 - Use the shared BazLib window for the backpack. Keep bag actions on the portrait.
 
