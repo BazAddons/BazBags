@@ -730,59 +730,23 @@ function Place()
     end
 end
 
-function Window.StyleFrame(frame)
-    -- The combined backpack's own border: the small portrait ring, and the
-    -- portrait and title placed as the game places them.
-    if frame.SetBorder then frame:SetBorder("HeldBagLayout") end
-    if frame.SetPortraitTextureSizeAndOffset then frame:SetPortraitTextureSizeAndOffset(36, -4, 1) end
-    if frame.SetTitleOffsets then frame:SetTitleOffsets(35) end
-    -- A dark disc behind the portrait. The ring's inside edge is a soft
-    -- shadow meant to sit over a background, and ours starts below the
-    -- ring, so without this the world shows through around the icon.
-    local portrait = frame.GetPortrait and frame:GetPortrait()
-    if portrait then
-        local disc = frame:CreateTexture(nil, "BACKGROUND", nil, -7)
-        disc:SetColorTexture(0, 0, 0, 1)
-        disc:SetSize(34, 34)
-        local round = frame:CreateMaskTexture()
-        round:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-        round:SetAllPoints(disc)
-        disc:AddMaskTexture(round)
-        disc:SetPoint("CENTER", portrait, "CENTER")
-        frame.portraitDisc = disc
-    end
-    -- Our own background in place of the game's, whose art is partly
-    -- see-through on its own: one dark fill the opacity slider controls,
-    -- so 100% is fully solid. The game's border stays on top of it.
-    if type(frame.Bg) == "table" then frame.Bg:Hide() end
-    frame.bg = frame:CreateTexture(nil, "BACKGROUND", nil, -8)
-    frame.bg:SetColorTexture(0.07, 0.07, 0.08, 1)
-    frame.bg:SetPoint("TOPLEFT", 2, -2)
-    frame.bg:SetPoint("BOTTOMRIGHT", -2, 2)
-end
-
 function Window:Build()
     if frame then return frame end
-    frame = CreateFrame("Frame", "BazBagsFrame", UIParent, "PortraitFrameFlatTemplate")
-    frame:Hide()
-    frame:SetFrameStrata("MEDIUM")
-    frame:SetToplevel(true)
-    frame:SetClampedToScreen(true)
-    frame:SetMovable(true)
-    frame:EnableMouse(true)
-    frame:RegisterForDrag("LeftButton")
-    frame:SetScript("OnDragStart", function(self) if not host:Get("locked") then self:StartMoving() end end)
-    frame:SetScript("OnDragStop", function(self) self:StopMovingOrSizing(); SavePosition() end)
-    Window.StyleFrame(frame)
-    if frame.SetPortraitToAsset then frame:SetPortraitToAsset("Interface\\Icons\\INV_Misc_Bag_08") end
-    if frame.CloseButton then frame.CloseButton:SetScript("OnClick", function() Window:Hide() end) end
-    table.insert(UISpecialFrames, "BazBagsFrame")
-
-    content = CreateFrame("Frame", nil, frame)
+    frame = host:CreateWindow({
+        name = "BazBagsFrame", title = "Backpack", icon = "Interface\\Icons\\INV_Misc_Bag_08",
+        portraitActions = host.BagSlots:PortraitActions(),
+        onMove = SavePosition, onClose = function() Window:Hide() end,
+    })
+    frame.portraitButton = frame.bazIcon.portraitButton
+    local start = frame:GetScript("OnDragStart")
+    frame:SetScript("OnDragStart", function(self)
+        if not host:Get("locked") then start(self) end
+    end)
+    content = frame.content
+    content:ClearAllPoints()
     content:SetPoint("TOPLEFT", INSET_LEFT, -INSET_TOP)
     content:SetPoint("TOPRIGHT", -INSET_RIGHT, -INSET_TOP)
     content:SetHeight(1)
-    frame.content = content
 
     local search = CreateFrame("EditBox", "BazBagsSearchBox", frame, "BagSearchBoxTemplate")
     search:SetHeight(20)
@@ -794,13 +758,11 @@ function Window:Build()
     if MoneyFrame_SetType then pcall(MoneyFrame_SetType, money, "PLAYER") end
     frame.money = money
 
-    if host.BagSlots then host.BagSlots:AttachPortrait(frame) end
-
     frame:SetScript("OnShow", function()
         if PlaySound and SOUNDKIT and SOUNDKIT.IG_BACKPACK_OPEN then PlaySound(SOUNDKIT.IG_BACKPACK_OPEN) end
         Window:Refresh()
     end)
-    frame:SetScript("OnHide", function()
+    frame:HookScript("OnHide", function()
         if PlaySound and SOUNDKIT and SOUNDKIT.IG_BACKPACK_CLOSE then PlaySound(SOUNDKIT.IG_BACKPACK_CLOSE) end
         if frame.search then frame.search:ClearFocus() end
         -- Hidden goes back out of sight once the bag closes.

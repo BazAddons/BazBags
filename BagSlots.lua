@@ -137,26 +137,15 @@ function BagSlots:OnPortraitClick(mouse)
     end
 end
 
-function BagSlots:AttachPortrait(frame)
-    local portrait = frame.GetPortrait and frame:GetPortrait()
-    local button = CreateFrame("Button", nil, frame)
-    button:SetSize(44, 44)
-    if portrait then button:SetPoint("CENTER", portrait, "CENTER", 0, 0) else button:SetPoint("TOPLEFT", -6, 6) end
-    button:SetFrameLevel(frame:GetFrameLevel() + 10)
-    button:RegisterForClicks("LeftButtonUp", "RightButtonUp", "MiddleButtonUp")
-    button:SetScript("OnClick", function(_, mouse) BagSlots:OnPortraitClick(mouse) end)
-    button:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:AddLine("BazBags", 1, 0.82, 0)
-        GameTooltip:AddLine((host:Get("bagSlots") and "Click to hide your bag slots" or "Click to show your bag slots"), 1, 1, 1)
-        local count = Window.hiddenCount or 0
-        GameTooltip:AddLine(("Middle-click to show or hide hidden items (%d)"):format(count), 1, 1, 1)
-        GameTooltip:AddLine("Right-click for settings", 1, 1, 1)
-        GameTooltip:Show()
-    end)
-    button:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    frame.portraitButton = button
-    return button
+function BagSlots:PortraitActions()
+    return {
+        click = function(mouse) BagSlots:OnPortraitClick(mouse) end,
+        tooltip = function(tip)
+            tip:AddLine(host:Get("bagSlots") and "Click to hide your bag slots" or "Click to show your bag slots", 1, 1, 1)
+            local count = Window.hiddenCount or 0
+            tip:AddLine(("Middle-click to show or hide hidden items (%d)"):format(count), 1, 1, 1)
+        end,
+    }
 end
 
 local events = CreateFrame("Frame")

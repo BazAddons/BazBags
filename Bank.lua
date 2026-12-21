@@ -22,7 +22,8 @@ local STEP = SLOT + GAP
 local BASE_WIDTH = COLS * STEP - GAP + 2 * INSET
 local drawerWidth = BASE_WIDTH
 local window, panel, clip, bankTab, altTab, tabWidth
-local REST_Y, EDGE, OVERLAP = 47, 8, 2
+local EDGE, OVERLAP = 8, 2
+local sideTabs
 local mode, source, row, movingTab, guildTab, guildIndex
 local passive, live, visible = {}, {}, {}
 local headers, labels, rules = {}, {}, {}
@@ -670,11 +671,7 @@ local function PositionTab(tab, distance)
         tab.occluded = hidden
         tab:SetAlpha(hidden and 0 or 1)
     end
-    local offset, top = covered and 0 or distance, tab.restY
-    if tab.offset == offset and tab.topOffset == top then return end
-    tab.offset, tab.topOffset = offset, top
-    tab:ClearAllPoints()
-    tab:SetPoint("TOPRIGHT", window, "TOPLEFT", -offset / tab:GetScale(), -top / tab:GetScale())
+    tab:SetSlideOffset(covered and 0 or distance)
 end
 
 local function PositionTabs(distance)
@@ -845,9 +842,7 @@ driver:SetScript("OnUpdate", function()
 end)
 
 local function SelectTabs()
-    bankTab:SetChecked(mode == "bank")
-    altTab:SetChecked(mode == "alt")
-    guildTab:SetChecked(mode == "guild")
+    sideTabs:SetSelected(mode)
 end
 
 function Drawer:Close(instant)
@@ -870,73 +865,6 @@ function Drawer:Open(which)
     self:Place(true)
     panel:Show()
     Slide(1)
-end
-
--- Preserve the stock shell, highlight and press animation. Its Icon is
--- masked for right-side tabs. Use that region only as a moving anchor,
--- with our own inset artwork above the mirrored shell.
--- Keep the existing inset. Only the outer edge follows the 45-degree
--- corners of the left-side shell. The edge by the backpack stays square.
-local function ChamferedFace(tab, asset)
-    local width, height = tab.pullArt:GetWidth(), tab.pullArt:GetHeight()
-    local cut = 4.5
-    local face = {}
-    for i = 0, 9 do
-        local x = i * cut / 9
-        local band = tab:CreateTexture(nil, "ARTWORK")
-        band:SetPoint("LEFT", tab.pullArt, "LEFT", x, 0)
-        band:SetSize(i == 9 and width - cut or cut / 9, height - 2 * (cut - x))
-        if asset then
-            -- Sample each strip at its original position in the inset icon.
-            local dx, dy = .9375 / width, .9375 / height
-            local top = .03125 + (cut - x) * dy
-            band:SetTexture(asset)
-            band:SetTexCoord(.03125 + x * dx, .03125 + (x + band:GetWidth()) * dx, top, 1 - top)
-        end
-        face[#face + 1] = band
-    end
-    return face
-end
-
-local function SideTab(name, which, icon, fallback, title)
-    local tab = CreateFrame("Frame", name, window, "LargeSideTabButtonTemplate")
-    tab.tooltipText, tab.restY = title, REST_Y
-    -- Mirror the character panel's shell, leaving its independent
-    -- HIGHLIGHT and checked OVERLAY above the unflipped bank artwork.
-    for _, region in ipairs({ tab.Background, tab.HighlightTexture, tab.SelectedTexture, tab.TabGlow }) do
-        local a, b, c, d, e, f, g, h = region:GetTexCoord()
-        region:SetTexCoord(e, f, g, h, a, b, c, d)
-    end
-    local x, y = tab:GetIconAnchorOffsetsForTabArt()
-    tab.GetIconAnchorOffsetsForTabArt = function() return -x, y end
-    tab:InitializeIconAnchoring()
-    tab.Icon:Hide()
-    local art = tab:CreateTexture(nil, "ARTWORK")
-    local size = math.min(46, tab:GetWidth() - 14, tab:GetHeight() - 12)
-    tab.Icon:SetSize(size, size)
-    art:SetSize(size, size)
-    art:SetPoint("CENTER", tab.Icon, "CENTER")
-    art:SetTexCoord(.03125, .96875, .03125, .96875)
-    art:SetVertexColor(1, 1, 1)
-    art:SetAlpha(1)
-    local asset = icon and ART .. icon
-    if not asset or not art:SetTexture(asset) then
-        asset = fallback
-        art:SetTexture(asset)
-    end
-    tab.pullArt = art
-    if which == "alt" then
-        tab.altFace = ChamferedFace(tab, asset)
-        art:Hide()
-    else
-        art:Show()
-    end
-    tab:SetChecked(false)
-    tab:SetCustomOnMouseUpHandler(function(_, button, inside)
-        if button ~= "LeftButton" or not inside then return end
-        if mode == which then Drawer:Close() else Drawer:Open(which) end
-    end)
-    return tab
 end
 
 -- Scale the Guild & Communities list banner as one unit. The emblem
@@ -978,29 +906,20 @@ local function UpdateGuildArt()
 end
 
 local function Bounds()
-    local count = (bankTab:IsShown() and 1 or 0) + (altTab:IsShown() and 1 or 0) + (guildTab:IsShown() and 1 or 0)
-    local step = bankTab:GetHeight() + 2
-    local scale = count == 3 and math.min(1, math.max(1, window:GetHeight()) / (count * step)) or 1
-    tabWidth = bankTab:GetWidth() * scale
-    step = step * scale
-    local start = math.min(REST_Y, math.max(0, window:GetHeight() - count * step))
-    for _, tab in ipairs({ bankTab, altTab, guildTab }) do
-        if tab:GetScale() ~= scale then
-            tab:SetScale(scale)
-            tab.offset = nil
-        end
-        tab.restY = start
-        if tab:IsShown() then start = start + step end
-    end
+    tabWidth = sideTabs:Layout()
     if not mode and not target then PositionTabs(0) end
-    window:SetClampRectInsets(count > 0 and -tabWidth or 0, 0, 0, 0)
 end
 
 function Drawer:Attach(frame)
     window = frame
-    bankTab = SideTab("BazBagsBankTab", "bank", "BankVault.tga", BANK_ICON, "Bank")
-    altTab = SideTab("BazBagsBankAltTab", "alt", "BankAlt.tga", ALT_ICON, "Bank Alt")
-    guildTab = SideTab("BazBagsGuildBankTab", "guild", nil, "Interface\\Icons\\INV_Misc_Coin_01", "Guild Bank")
+    sideTabs = host:AttachWindowSideTabs(frame, {
+        { id = "bank", name = "BazBagsBankTab", title = "Bank", icon = ART .. "BankVault.tga", fallback = BANK_ICON },
+        { id = "alt", name = "BazBagsBankAltTab", title = "Bank Alt", icon = ART .. "BankAlt.tga", fallback = ALT_ICON, chamfer = true },
+        { id = "guild", name = "BazBagsGuildBankTab", title = "Guild Bank", icon = "Interface\\Icons\\INV_Misc_Coin_01" },
+    }, function(_, which)
+        if mode == which then Drawer:Close() else Drawer:Open(which) end
+    end)
+    bankTab, altTab, guildTab = sideTabs.buttons.bank, sideTabs.buttons.alt, sideTabs.buttons.guild
     guildTab:RegisterEvent("GUILDTABARD_UPDATE")
     guildTab:HookScript("OnEvent", function(_, event)
         if event == "GUILDTABARD_UPDATE" then UpdateGuildArt() end
@@ -1013,7 +932,7 @@ function Drawer:Attach(frame)
         driver:Hide()
         Drawer:Close(true)
     end)
-    frame:HookScript("OnSizeChanged", function() Bounds(); Drawer:Place() end)
+    frame:HookScript("OnSizeChanged", function() tabWidth = sideTabs.width; Drawer:Place() end)
     frame:HookScript("OnDragStart", function()
         if target == 0 then Finish(0) end
         if mode and not host:Get("locked") then dragging = true; driver:Show() end

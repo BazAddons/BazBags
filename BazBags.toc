@@ -16,6 +16,7 @@
 Libs/BazSettings.lua
 Libs/BazLauncher.lua
 Libs/BazShared.lua
+Libs/BazSkin.lua
 Libs/BazHost.lua
 Core.lua
 Categories.lua

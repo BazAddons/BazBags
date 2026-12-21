@@ -160,9 +160,9 @@ local function checkTab(tab, title, selected)
     local art = tab.pullArt
     assert(art ~= tab.Icon and not tab.Icon:IsShown() and art:GetTexture() == asset)
     if title == "Bank Alt" then
-        assert(not art:IsShown() and #tab.altFace == 10)
+        assert(not art:IsShown() and #tab.face == 10)
         local width, u = 0, .03125
-        for _, band in ipairs(tab.altFace) do
+        for _, band in ipairs(tab.face) do
             local left, right, top, bottom = band:GetTexCoord()
             assert(band:IsVisible() and band:GetTexture() == asset)
             assert(select(4, band:GetPoint()) == width and band:GetHeight() == art:GetHeight() - 9 + width * 2)
@@ -348,7 +348,7 @@ if case == "alt" then
     assert(not BazBagsBankAltTab:IsShown())
     checkTab(BazBagsBankTab, "Bank", false)
     local tab = BazBagsBankTab
-    assert(select(4, tab:GetPoint()) == 0)
+    assert(window:Frame().bazSideTabs.buttons.bank == tab and select(4, tab:GetPoint()) == 0)
     assert(window:Frame().clamp[1] == -tab:GetWidth()*tab:GetScale())
     mouse(BazBagsBankTab)
     checkTab(tab, "Bank", true)
@@ -378,7 +378,7 @@ elseif case == "main" then
     assert(#cells() == 2 and free:GetContainerSlotID() == 1 and free.freeEntry.freeCount == 50)
     assert(b:GetBankTabID() == 6 and b:GetContainerSlotID() == 2)
     assert(not d.template and not rawget(d, "CloseButton") and not d.title and not d.portraitAsset)
-    assert(f.border == "HeldBagLayout" and not d.money:IsShown() and f.CloseButton.scripts.OnClick)
+    assert(f.NineSlice.layoutName == "HeldBagLayout" and f.bazIcon.portrait.texture:find("INV_Misc_Bag_08") and not d.money:IsShown() and f.bazClose.scripts.OnClick)
     assert(d.status:GetText() == "Same - East - 50 Free" and not d.scroll:IsVisible())
     checkSkin(BazBagsSlot10_1, 602, 1, 1)
     checkSkin(b, 601, 1, 5)
@@ -934,7 +934,7 @@ elseif case == "main" then
     mouse(altTab)
     UIParent:SetSize(1920, 1080)
     host:Set("scale", savedScale)
-    f.CloseButton.scripts.OnClick(f.CloseButton)
+    f.bazClose.scripts.OnClick(f.bazClose)
     assert(not f:IsShown())
 elseif case == "alt-again" then
     assert(show.get() and choose.get() == "" and host:Get("bankAlt") == me)

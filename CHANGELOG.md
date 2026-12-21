@@ -1,5 +1,9 @@
 # BazBags
 
+## Unreleased
+
+- Use the shared BazLib window for the backpack. Keep bag actions on the portrait.
+
 ## 083
 
 - Open your personal bank, bank alt and guild bank in drawers beside your backpack. Browse saved contents away from the bank and see when they were last recorded.

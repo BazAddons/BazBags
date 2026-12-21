@@ -60,14 +60,14 @@ TestItem(2, 1, 765, 7, { stackCount = 6 })   -- an herb, in the herb pouch
 ToggleAllBags()
 check(Window:IsShown() and TestStockBags == nil, "bag key opens BazBags, not the game's bags")
 local frame = Window:Frame()
-check(frame.title == "Backpack - 17 Free", "title shows free slots")
+check(frame.TitleText:GetText() == "Backpack - 17 Free", "title shows free slots")
 check(Window.Title(1) == "Backpack - 1 Free" and Window.Title(0) == "Backpack - Full", "full bags")
 host:Set("titleFree", false)
 TestAdvance(0.1)
-check(frame.title == "Backpack", "count switched off")
+check(frame.TitleText:GetText() == "Backpack", "count switched off")
 host:Set("titleFree", true)
 TestAdvance(0.1)
-check(frame.title == "Backpack - 17 Free", "count back on")
+check(frame.TitleText:GetText() == "Backpack - 17 Free", "count back on")
 check(frame.search and frame.search.template == "BagSearchBoxTemplate", "game's search box")
 check(frame.money and frame.money.template == "SmallMoneyFrameTemplate", "game's money display")
 for _, key in ipairs({"groupItems", "sortItems", "categoryLabels", "sectionRules", "categoryMenu", "newMarks", "questMarks", "junkMarks"}) do
@@ -92,7 +92,7 @@ local shownEmpty, hiddenEmpty = 0, 0
 for slot = 7, 16 do local b = Slot(0, slot) if b then if b:IsShown() then shownEmpty = shownEmpty + 1 else hiddenEmpty = hiddenEmpty + 1 end end end
 check(shownEmpty == 1, "one free slot shown")
 check(Slot(0, 7).count == 17, "free slot count")  -- 10 in bag 0 + 7 in bag 1, not the pouch's
-check(frame.title == "Backpack - 17 Free", "title leaves out the pouch's free slots")
+check(frame.TitleText:GetText() == "Backpack - 17 Free", "title leaves out the pouch's free slots")
 
 -- The herb pouch: its herbs under its own name, and its free slot in
 -- Empty beside the other, with a grayed herb on it.
