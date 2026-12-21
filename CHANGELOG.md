@@ -1,5 +1,10 @@
 # BazBags
 
+## 085
+
+- Hide the default armor damage indicator while the backpack durability display is enabled.
+- Drag supported WoW windows by the title bar and click a window to bring it forward. BazLib also gives the Game Menu a matching title bar.
+
 ## 084
 
 - Use the shared BazLib window for the backpack. Keep bag actions on the portrait.

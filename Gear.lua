@@ -152,16 +152,35 @@ function Gear:Layout(frame, left, width)
     return height
 end
 
+-- Leave Blizzard's damage tracking intact so disabling the strip restores
+-- the current warning immediately, even with the backpack closed.
+local previousAlpha
+local function UpdatePaperDoll()
+    local doll = DurabilityFrame
+    if not doll then return end
+    if host:Get("durability") and GetInventoryItemDurability then
+        previousAlpha = previousAlpha or doll:GetAlpha()
+        doll:SetAlpha(0)
+    elseif previousAlpha then
+        doll:SetAlpha(previousAlpha)
+        previousAlpha = nil
+    end
+end
+
 local events = CreateFrame("Frame")
 events:RegisterEvent("UPDATE_INVENTORY_DURABILITY")
 events:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
 events:RegisterEvent("PLAYER_ENTERING_WORLD")
-events:SetScript("OnEvent", function()
+events:RegisterEvent("ADDON_LOADED")
+events:SetScript("OnEvent", function(_, event, addon)
+    if event == "ADDON_LOADED" and addon ~= "Blizzard_DurabilityFrame" then return end
+    UpdatePaperDoll()
     dirty = true
     host.Window:QueueRefresh()
 end)
 
 host:OnSettingChanged(function(key)
+    if key == "*" or key == "durability" then UpdatePaperDoll() end
     if key == "*" or key == "durability" or key == "durabilityTint" or key == "gearTooltip"
         or key == "overallDurability" or key == "repairCost" then
         dirty = true
