@@ -451,6 +451,28 @@ NineSliceUtil = {}
 function NineSliceUtil.ApplyLayoutByName(frame, name)
     frame.layoutName = name
     for _, key in ipairs({ "TopLeftCorner", "TopRightCorner", "BottomLeftCorner", "BottomRightCorner" }) do
-        frame[key] = frame:CreateTexture(nil, frame.layoutTextureLayer)
+        frame[key] = rawget(frame, key) or frame:CreateTexture(nil, frame.layoutTextureLayer)
+    end
+    if name == "ButtonFrameTemplateNoPortrait" then
+        frame.TopEdge = rawget(frame, "TopEdge") or frame:CreateTexture()
+        frame.BottomEdge = rawget(frame, "BottomEdge") or frame:CreateTexture()
+        local pieces = {
+            { "TopLeftCorner", "UI-Frame-Metal-CornerTopLeft", "TOPLEFT", -8, 16 },
+            { "TopRightCorner", "UI-Frame-Metal-CornerTopRight", "TOPRIGHT", 4, 16 },
+            { "BottomLeftCorner", "UI-Frame-Metal-CornerBottomLeft", "BOTTOMLEFT", -8, -3 },
+            { "BottomRightCorner", "UI-Frame-Metal-CornerBottomRight", "BOTTOMRIGHT", 4, -3 },
+            { "TopEdge", "_UI-Frame-Metal-EdgeTop" },
+            { "BottomEdge", "_UI-Frame-Metal-EdgeBottom" },
+        }
+        for _, spec in ipairs(pieces) do
+            local texture = frame[spec[1]]
+            texture:SetAtlas(spec[2])
+            texture:SetTexCoord(0, 0, 0, 1, 1, 0, 1, 1)
+            function texture:GetAtlas() return self.atlas end
+            if spec[3] then
+                texture:ClearAllPoints()
+                texture:SetPoint(spec[3], frame, spec[3], spec[4], spec[5])
+            end
+        end
     end
 end
