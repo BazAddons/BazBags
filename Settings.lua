@@ -107,8 +107,6 @@ Toggle("tools", "showMoney", "Show carried money", "Display your gold, silver an
 Toggle("tools", "footerRule", "Show footer divider", "Draw a line above equipment and money.")
 
 Section("markers", "Item indicators", 6.5)
-Add("markers", "upgradeArrows", "Mark upgrades", "toggle", true, { disabled = Off,
-    desc = "Show a green arrow on usable gear with a higher item level than your equipped item." })
 Toggle("markers", "questMarks", "Mark quest items", "Show quest borders and exclamation marks on backpack items.")
 Toggle("markers", "newMarks", "Highlight new items", "Show the game’s glow on newly acquired items.")
 Toggle("markers", "junkMarks", "Mark vendor trash", "Show the junk icon on sellable poor-quality items at a shop.")

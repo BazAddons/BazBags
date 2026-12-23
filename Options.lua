@@ -8,7 +8,7 @@ local host = BazBags
 -- own section at load time, so leave it and any new sections in General.
 local PAGES = {
     { name = "General", headers = true,
-      intro = "Choose how BazBags groups items, marks upgrades and shows free space." },
+      intro = "Choose how BazBags groups items and shows free space." },
     { name = "Window", only = { window = true } },
     { name = "Bank", headers = true, only = { bank = true, alt = true, guild = true } },
     { name = "Tools", headers = true, only = { tools = true, gear = true, markers = true } },

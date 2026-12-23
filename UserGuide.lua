@@ -170,7 +170,7 @@ host:RegisterUserGuide(host.name, {
             { type = "paragraph", text = "Choose {setting:altMoney} and {setting:mailToAlt} for your bank alt. Use {setting:showGuildBank} to control guild recording and visibility. Customize the tab with {setting:guildBanner} and {setting:guildMoney}." },
             { type = "h3", text = "Tools" },
             { type = "paragraph", text = "Use {setting:itemAbilities} to control all three shortcuts or choose {setting:decipher}, {setting:pickLock} and {setting:disenchant} individually. Choose {setting:showMoney} and {setting:footerRule} for the footer. Turn off both money and equipment icons to remove the footer." },
-            { type = "paragraph", text = "Adjust backpack indicators with {setting:upgradeArrows}, {setting:questMarks}, {setting:newMarks} and {setting:junkMarks}." },
+            { type = "paragraph", text = "Adjust backpack indicators with {setting:questMarks}, {setting:newMarks} and {setting:junkMarks}." },
             { type = "paragraph", text = "With {setting:durability} enabled, choose {setting:durabilityTint} and {setting:gearTooltip}. Tooltips can include {setting:overallDurability} and {setting:repairCost}." },
             { type = "h3", text = "Drawers" },
             { type = "paragraph", text = "Use {setting:animateDrawers} for sliding motion and {setting:wideDrawers} for extra columns. Choose {setting:showTimestamps}, {setting:accessLabel} and {setting:bankHints} to control drawer text. {setting:tabHover} and {setting:tabSelection} work independently." },

@@ -1,4 +1,5 @@
-# BazBags v086
+# BazBags v087
 
-- You can drag the game’s Settings window by its title bar and click it to bring it to the front.
-- Fixed an error that could appear when opening the Character window or hovering over health and power bars.
+- Green upgrade arrows now come from BazLoot. Install or update BazLoot to keep seeing them in BazBags.
+- Find **Mark upgrades** under **BazLoot → Bags**. Your existing preference carries over when both addons are installed.
+- Fixed weaker one-handed weapons showing as upgrades just because your off-hand was empty on a character who cannot dual-wield.

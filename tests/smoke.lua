@@ -251,31 +251,14 @@ check(Window:IsShown() and TestStockBags == nil, "ours again when on")
 TestFire("MERCHANT_CLOSED")
 check(not Window:IsShown(), "closes with the vendor")
 
--- Upgrade arrows: the two-hander beats what's worn, the chest doesn't.
-TestGear = { ["item:200"] = { "INVTYPE_2HWEAPON", 20 }, ["item:201"] = { "INVTYPE_CHEST", 8 },
-             ["item:900"] = { "INVTYPE_2HWEAPON", 15 }, ["item:901"] = { "INVTYPE_CHEST", 12 } }
-C_Item.GetItemInfo = function(link)
-    local g = TestGear[link]
-    if not g then return nil end
-    return "Gear", link, 2, g[2], 1, "", "", 1, g[1]
-end
-C_Item.GetDetailedItemLevelInfo = function(link) return TestGear[link] and TestGear[link][2] end
-TestEquipped[16] = { link = "item:900" }
-TestEquipped[5] = { link = "item:901" }
-local canUse = true
-C_PlayerInfo = { CanUseItem = function() return canUse end }
+-- Arrows are optional. BazBags only supplies live slot assignments.
 OpenAllBags()
-TestAdvance(0.1)
-local function Arrow(button) return button.bazUpgradeMark and button.bazUpgradeMark:IsShown() end
-check(Arrow(sword) and sword.bazUpgrade.level == 20 and sword.bazUpgrade.current == 15, "upgrade arrow on the better weapon")
-check(not Arrow(chest), "no arrow on a worse chest")
-host:Set("upgradeArrows", false)
-TestAdvance(0.1)
-check(not Arrow(sword), "arrows switched off")
-host:Set("upgradeArrows", true)
-canUse = false
+TestAdvance(.1)
+check(not sword.bazUpgradeMark and not host.defaults.upgradeArrows, "no built-in upgrade arrows")
+local received = {}
+BazLoot = { BagUpgrades = { Update = function(_, button, info)
+    received[button] = info and info.hyperlink
+end } }
 Window:Refresh()
-check(not Arrow(sword), "no arrow on gear you can't use")
-canUse = true
-
+check(received[sword] == "item:200" and received[chest] == "item:201", "forward items to BazLoot")
 print("smoke test passed")
