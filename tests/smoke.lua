@@ -130,6 +130,18 @@ host:Set("locked", true)
 frame.moving = nil
 frame.scripts.OnDragStart(frame)
 check(not frame.moving, "locked window doesn't move")
+local oldCursor, oldTop = GetCursorPosition, frame.GetTop
+TestShift = true
+frame.GetTop = function() return 100 end
+GetCursorPosition = function() return 50, 50 end
+frame.scripts.OnDragStart(frame)
+check(not frame.moving, "locked bag body remains still")
+GetCursorPosition = function() return 50, 90 end
+frame.scripts.OnDragStart(frame)
+check(frame.moving and host:Get("locked"), "Shift-drag locked title")
+TestShift = false
+frame.scripts.OnDragStop(frame)
+GetCursorPosition, frame.GetTop = oldCursor, oldTop
 host:Set("locked", false)
 frame.scripts.OnDragStart(frame)
 check(frame.moving, "unlocked window moves")

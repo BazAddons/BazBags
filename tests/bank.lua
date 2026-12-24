@@ -5,6 +5,16 @@ local host, window = BazBags, BazBags.Window
 host.AddToSettings = function() end
 -- Two sessions with Baz's textures loaded, two with a partial install.
 TestTabFiles = case == "main" or case == "alt-again"
+-- Exercise native vault art on two logins and the original icon fallback
+-- on the others.
+local nativeVaultArt = case == "main" or case == "alt-again"
+local getAtlas = C_Texture.GetAtlasInfo
+C_Texture.GetAtlasInfo = function(name)
+    if nativeVaultArt and (name:find("greatVault", 1, true) == 1 or name == "decor-ability-mode-fx-flipbook") then
+        return { width = 1440, height = 1800, file = 1234, leftTexCoord = .1, rightTexCoord = .9, topTexCoord = .1, bottomTexCoord = .9 }
+    end
+    return getAtlas(name)
+end
 local clock = ({ alt = 100, main = 200, ["alt-again"] = 300, ["main-again"] = 400 })[case]
 function time() return clock end
 function date(_, when) return "stamp" .. when end
@@ -161,21 +171,55 @@ local function checkTab(tab, title, selected)
     assert(art ~= tab.Icon and not tab.Icon:IsShown() and art:GetTexture() == asset)
     if title == "Bank Alt" then
         assert(not art:IsShown() and #tab.face == 10)
+        if nativeVaultArt then
+            local effect = tab.altEffect
+            assert(effect and effect.open == selected)
+            if selected and effect.driver:IsShown() then
+                assert(effect.texture:IsShown())
+                assert(select(4,effect.texture:GetPoint()) == 0 and select(5,effect.texture:GetPoint()) == -2)
+                TestAdvance(1.1)
+                assert(not effect.driver:IsShown() and not effect.texture:IsShown(), "one-shot effect stops")
+                effect:SetOpen(true)
+                assert(not effect.driver:IsShown(), "same selection does not restart")
+            elseif not selected then
+                assert(not effect.texture:IsShown() and not effect.driver:IsShown())
+            end
+        end
         local width, u = 0, .03125
         for _, band in ipairs(tab.face) do
             local left, right, top, bottom = band:GetTexCoord()
-            assert(band:IsVisible() and band:GetTexture() == asset)
+            assert(band:IsVisible() and band:GetTexture() == asset and band:GetAlpha() == (selected and 1 or .60) and band.desaturated == (not selected))
             assert(select(4, band:GetPoint()) == width and band:GetHeight() == art:GetHeight() - 9 + width * 2)
             assert(math.abs(left - u) < .00001 and math.abs(top + bottom - 1) < .00001)
             assert(math.abs((bottom - top) * art:GetHeight() - band:GetHeight() * .9375) < .00001)
             width, u = width + band:GetWidth(), right
         end
         assert(width == art:GetWidth() and math.abs(u - .96875) < .00001)
+    elseif nativeVaultArt then
+        assert(not art:IsShown() and tab.vaultArt, "native vault replaces custom art")
+        local v = tab.vaultArt
+        assert(v.open == selected, "vault selection matches drawer")
+        assert(v.texture:IsShown(), "one sprite always shown")
+        local w, h = v.texture:GetWidth(), v.texture:GetHeight()
+        if not selected then
+            assert(v.frame == 0 and not v.driver:IsShown(), "closed vault holds first frame")
+        elseif v.driver:IsShown() then
+            local before = v.frame
+            TestAdvance(.1)
+            assert(v.frame > before, "animation advances on click")
+            assert(v.texture:GetWidth() == w and v.texture:GetHeight() == h)
+            TestAdvance(3)
+            assert(v.frame == 76 and not v.driver:IsShown(), "holds final frame after playback")
+            v:SetOpen(true)
+            assert(v.frame == 76 and not v.driver:IsShown(), "reselect does not replay")
+        else
+            assert(v.frame == 76, "open vault holds final frame")
+        end
     else
         assert(art:IsVisible())
     end
     assert(art.layer == "ARTWORK" and not art.mask and not tab.Mask.coords)
-    assert(art:GetAlpha() == 1 and table.concat(art.vertex, ",") == "1,1,1")
+    assert(art:GetAlpha() == ((title == "Bank Alt" and not selected) and .60 or 1) and table.concat(art.vertex, ",") == "1,1,1")
     assert(art.parent == tab and art:GetPoint() == "CENTER" and select(2, art:GetPoint()) == tab.Icon)
     assert(art:GetWidth() >= 39 and art:GetWidth() == art:GetHeight())
     assert(art:GetWidth() + 14 <= tab:GetWidth() and art:GetHeight() + 12 <= tab:GetHeight())
@@ -1124,10 +1168,10 @@ else
     design = { emblemFileID = 10, emblemStyle = 0, backgroundColor = color, borderColor = color, emblemColor = color }
     TestFire("GUILDTABARD_UPDATE")
     local emblem = guildButton.guildEmblem
-    assert(emblem:IsShown() and emblem.vertex[2] == .5 and not guildButton.pullArt:IsShown())
+    assert(emblem:IsShown() and emblem.vertex[1] == emblem.vertex[2] and emblem.vertex[2] == emblem.vertex[3] and not guildButton.pullArt:IsShown())
     local bg, border = guildButton.guildBackground, guildButton.guildBorder
     assert(bg.atlas == "communities-guildbanner-background" and border.atlas == "communities-guildbanner-border")
-    assert(bg:IsShown() and border:IsShown() and bg.vertex[2] == .5 and border.vertex[2] == .5)
+    assert(bg:IsShown() and border:IsShown() and bg.vertex[1] == bg.vertex[2] and border.vertex[2] == border.vertex[3])
     local scale = bg:GetHeight() / 51
     assert(bg:GetWidth() == border:GetWidth() and bg:GetHeight() == border:GetHeight())
     assert(bg:GetWidth() < guildButton:GetWidth() and bg:GetHeight() < guildButton:GetHeight())

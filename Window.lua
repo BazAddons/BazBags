@@ -724,7 +724,7 @@ function Window:Build()
     frame.portraitButton = frame.bazIcon.portraitButton
     local start = frame:GetScript("OnDragStart")
     frame:SetScript("OnDragStart", function(self)
-        if not host:Get("locked") then start(self) end
+        if host.CanMoveWindow(host:Get("locked"), self) then start(self) end
     end)
     content = frame.content
     content:ClearAllPoints()

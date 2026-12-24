@@ -841,8 +841,164 @@ driver:SetScript("OnUpdate", function()
     end
 end)
 
+-- The Great Vault's unlock is a sprite-sheet effect, not a persistent
+-- icon. Use Blizzard's matching static vault art when idle, play the
+-- original 77-frame effect once, then return to the stable icon.
+local function VaultAtlas(name)
+    local query = C_Texture and C_Texture.GetAtlasInfo
+    if not query then return end
+    local info = query(name)
+    if not info then
+        name = name:lower() .. "-c60"
+        info = query(name)
+    end
+    if info and info.width and info.height and info.width > 0 and info.height > 0 then
+        return name, info
+    end
+end
+
+local function BuildVaultArt(tab)
+    local effect, info = VaultAtlas("greatVault-anim-unlocked-FX")
+    if not effect then return end
+    local file = info.file or info.filename or info.fileID
+    local l, r, t, b = info.leftTexCoord, info.rightTexCoord, info.topTexCoord, info.bottomTexCoord
+    if not (file and l and r and t and b) or r <= l or b <= t then return end
+
+    -- A single sprite-sheet texture, used for both the resting and moving
+    -- icon. No second texture or native animation resetting the UVs.
+    local size = tab.pullArt:GetWidth()
+    local texture = tab:CreateTexture(nil, "ARTWORK", nil, 1)
+    texture:SetTexture(file)
+    local frameW, frameH = info.width / 9, info.height / 9
+    local scale = size * 1.45 / math.max(frameW, frameH)
+    texture:SetSize(frameW * scale, frameH * scale)
+    texture:SetPoint("CENTER", tab.Icon, "CENTER", 0, -2)
+    local du, dv = (r - l) / 9, (b - t) / 9
+    local state = { texture = texture, frame = -1, open = false }
+    tab.vaultArt = state
+    tab.pullArt:Hide()
+
+    local driver = CreateFrame("Frame", nil, tab)
+    driver:Hide()
+    state.driver = driver
+    local function Frame(index)
+        if state.frame == index then return end
+        state.frame = index
+        local x, y = index % 9, math.floor(index / 9)
+        texture:SetTexCoord(l + x * du, l + (x + 1) * du,
+            t + y * dv, t + (y + 1) * dv)
+    end
+    function state:SetOpen(open)
+        if self.open == open then return end
+        self.open = open
+        driver:Hide()
+        if open and tab:IsVisible() and host:Get("animateDrawers") then
+            self.started = GetTime()
+            Frame(0)
+            driver:Show()
+        else
+            Frame(open and 76 or 0)
+        end
+    end
+    driver:SetScript("OnUpdate", function()
+        local progress = math.max(0, (GetTime() - state.started) / 2.57)
+        Frame(math.min(76, math.floor(progress * 77)))
+        if progress >= 1 then driver:Hide() end
+    end)
+    tab:HookScript("OnHide", function()
+        driver:Hide()
+        Frame(state.open and 76 or 0)
+    end)
+    Frame(0)
+end
+
+-- The housing mode switch is a translucent one-shot effect. Keep the
+-- Bank Alt goblin visible and play only the effect over the approved center.
+local function BuildAltEffect(tab)
+    local atlas, info = VaultAtlas("decor-ability-mode-fx-flipbook")
+    if not atlas then return end
+    local file = info.file or info.filename or info.fileID
+    local l, r, t, b = info.leftTexCoord, info.rightTexCoord, info.topTexCoord, info.bottomTexCoord
+    if not (file and l and r and t and b) or r <= l or b <= t then return end
+    local texture = tab:CreateTexture(nil, "ARTWORK", nil, 5)
+    texture:SetTexture(file)
+    texture:SetBlendMode("ADD")
+    local size = tab.pullArt:GetWidth() * 1.15
+    local w, h = info.width / 6, info.height / 6
+    local scale = size / math.max(w, h)
+    texture:SetSize(w * scale, h * scale)
+    texture:SetPoint("CENTER", tab.Icon, "CENTER", 0, -2)
+    texture:Hide()
+    local du, dv = (r-l)/6, (b-t)/6
+    local driver = CreateFrame("Frame", nil, tab)
+    driver:Hide()
+    local state = { texture = texture, driver = driver, open = false, frame = -1 }
+    tab.altEffect = state
+    local function Frame(index)
+        if state.frame == index then return end
+        state.frame = index
+        local x, y = index % 6, math.floor(index / 6)
+        texture:SetTexCoord(l+x*du, l+(x+1)*du, t+y*dv, t+(y+1)*dv)
+    end
+    local function Stop()
+        driver:Hide()
+        texture:Hide()
+    end
+    function state:SetOpen(open)
+        if self.open == open then return end
+        self.open = open
+        Stop()
+        if open and tab:IsVisible() and host:Get("animateDrawers") then
+            self.started = GetTime()
+            Frame(0)
+            texture:Show()
+            driver:Show()
+        end
+    end
+    driver:SetScript("OnUpdate", function()
+        local elapsed = math.max(0, GetTime()-state.started)
+        if elapsed >= 1 then Stop(); return end
+        Frame(math.min(35, math.floor(elapsed*36)))
+    end)
+    tab:HookScript("OnHide", Stop)
+end
+
+-- Closed tabs should look available but inactive. Preserve guild heraldry colors.
+local function MuteTabArt(tab, selected)
+    local function Apply(region)
+        if not region then return end
+        region:SetDesaturated(not selected)
+        region:SetAlpha(selected and 1 or .60)
+    end
+    Apply(tab.pullArt)
+    for _, piece in ipairs(tab.face or {}) do Apply(piece) end
+    -- Guild colors are vertex tints applied after desaturation. Replace
+    -- those tints with luminance while closed, and restore the real RGB
+    -- values when selected.
+    local function GuildLayer(region, color)
+        if not region then return end
+        Apply(region)
+        if color then
+            local r, g, b = color:GetRGB()
+            if not selected then
+                local gray = .2126*r + .7152*g + .0722*b
+                r, g, b = gray, gray, gray
+            end
+            region:SetVertexColor(r, g, b)
+        end
+    end
+    local colors = tab.guildColors
+    GuildLayer(tab.guildBackground, colors and colors.backgroundColor)
+    GuildLayer(tab.guildBorder, colors and colors.borderColor)
+    GuildLayer(tab.guildEmblem, colors and colors.emblemColor)
+end
+
 local function SelectTabs()
     sideTabs:SetSelected(mode)
+    MuteTabArt(altTab, mode == "alt")
+    MuteTabArt(guildTab, mode == "guild")
+    if bankTab.vaultArt then bankTab.vaultArt:SetOpen(mode == "bank") end
+    if altTab.altEffect then altTab.altEffect:SetOpen(mode == "alt") end
 end
 
 function Drawer:Close(instant)
@@ -893,6 +1049,7 @@ local function UpdateGuildArt()
         and C_GuildInfo.GetGuildTabardInfo and C_GuildInfo.GetGuildTabardInfo("player")
     local ready = not not (data and data.emblemFileID and data.emblemStyle ~= nil
         and data.emblemColor and data.backgroundColor and data.borderColor)
+    tab.guildColors = ready and data or nil
     if ready then
         if not tab.guildEmblem then BuildGuildArt(tab) end
         SetLargeGuildTabardTextures("player", tab.guildEmblem, tab.guildBackground, tab.guildBorder, data)
@@ -903,6 +1060,7 @@ local function UpdateGuildArt()
         tab.guildEmblem:SetShown(ready)
     end
     tab.pullArt:SetShown(not ready)
+    MuteTabArt(tab, mode == "guild")
 end
 
 local function Bounds()
@@ -920,6 +1078,8 @@ function Drawer:Attach(frame)
         if mode == which then Drawer:Close() else Drawer:Open(which) end
     end)
     bankTab, altTab, guildTab = sideTabs.buttons.bank, sideTabs.buttons.alt, sideTabs.buttons.guild
+    BuildVaultArt(bankTab)
+    BuildAltEffect(altTab)
     guildTab:RegisterEvent("GUILDTABARD_UPDATE")
     guildTab:HookScript("OnEvent", function(_, event)
         if event == "GUILDTABARD_UPDATE" then UpdateGuildArt() end
@@ -935,7 +1095,7 @@ function Drawer:Attach(frame)
     frame:HookScript("OnSizeChanged", function() tabWidth = sideTabs.width; Drawer:Place() end)
     frame:HookScript("OnDragStart", function()
         if target == 0 then Finish(0) end
-        if mode and not host:Get("locked") then dragging = true; driver:Show() end
+        if mode and host.CanMoveWindow(host:Get("locked"), frame) then dragging = true; driver:Show() end
     end)
     frame:HookScript("OnDragStop", function()
         dragging = false
@@ -960,6 +1120,7 @@ function Drawer:UpdateTabs()
         tab.SelectedTexture:SetAlpha(host:Get("tabSelection") and 1 or 0)
     end
     UpdateGuildArt()
+    MuteTabArt(altTab, mode == "alt")
     if movingTab and not movingTab:IsShown() then self:Close(true) end
     Bounds()
     self:Place(true)

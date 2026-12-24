@@ -158,7 +158,7 @@ host:RegisterUserGuide(host.name, {
                 { "{setting:bgOpacity}", "How see-through the background is. 100% is fully solid. The border and your items always stay solid." },
                 { "{setting:scale}", "Makes the whole window, slots and text, bigger or smaller, from 60% to 150%." },
                 { "{setting:bagSlots}", "The row of equipped bags under the search box." },
-                { "{setting:locked}", "Stops the window being dragged." },
+                { "{setting:locked}", "Hold Shift and drag the title bar to move the locked window." },
                 { "{setting:showSearch}", "Hide the search box and clear its current filter." },
                 { "{setting:portraitShortcuts}", "Use the portrait for bag slots, hidden items and settings." },
                 { "{setting:autoVendor} and {setting:autoMail}", "Choose when to open the backpack automatically." },
