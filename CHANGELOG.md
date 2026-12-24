@@ -1,3 +1,7 @@
+# BazBags v089
+
+- Updated the shared bar artwork used by BazBags.
+
 # BazBags v088
 
 - The Bank tab now shows a vault that unlocks when you open the drawer. Bank Alt also has a new opening effect. Both respect your drawer animation setting.
