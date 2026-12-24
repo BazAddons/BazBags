@@ -2,7 +2,7 @@
 ## Title: BazBags
 ## Notes: All your bags in one window that looks like the game's own, sorted into categories whose names always fit.
 ## Author: Baz4k
-## Version: 087
+## Version: 088
 ## X-License: MIT
 ## X-Copyright: Copyright (C) 2026 Baz Studios LLC
 ## X-Website: https://github.com/BazAddons/BazBags

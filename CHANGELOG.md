@@ -1,5 +1,5 @@
-# BazBags v087
+# BazBags v088
 
-- Green upgrade arrows now come from BazLoot. Install or update BazLoot to keep seeing them in BazBags.
-- Find **Mark upgrades** under **BazLoot → Bags**. Your existing preference carries over when both addons are installed.
-- Fixed weaker one-handed weapons showing as upgrades just because your off-hand was empty on a character who cannot dual-wield.
+- The Bank tab now shows a vault that unlocks when you open the drawer. Bank Alt also has a new opening effect. Both respect your drawer animation setting.
+- Inactive Bank Alt and Guild Bank tabs appear dimmed. Select either tab to restore its full colors.
+- Hold Shift and drag the title bar to move a locked backpack without unlocking it.
