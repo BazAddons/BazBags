@@ -1,3 +1,7 @@
+# BazBags v090
+
+- When BazTrade is installed, open it from the backpack and use its item menu. Group Auction, Vendor and Bank items together while keeping retained items in their usual categories.
+
 # BazBags v089
 
 - Updated the shared bar artwork used by BazBags.

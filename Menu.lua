@@ -38,8 +38,8 @@ local function Choices()
     local list = {}
     for _, group in ipairs(C.Groups()) do
         if group.category then
-            if group.category ~= "empty" then list[#list + 1] = group.category end
-        else
+            if group.category ~= "empty" and not group.dynamic then list[#list + 1] = group.category end
+        elseif not group.dynamic then
             for _, key in ipairs(group.categories) do
                 if key ~= "hidden" then list[#list + 1] = key end
             end
@@ -50,18 +50,27 @@ end
 Menu.Choices = Choices
 
 function Menu:Open(owner, bag, slot)
+    if not host:Get("categoryMenu") and BazTrade and BazTrade.OpenBagMenu then
+        return BazTrade:OpenBagMenu(owner,bag,slot)
+    end
     local info = C_Container.GetContainerItemInfo(bag, slot)
     local quest = info and C_Container.GetContainerItemQuestInfo and C_Container.GetContainerItemQuestInfo(bag, slot)
-    self:OpenItem(owner, info, quest and quest.isQuestItem)
+    self:OpenItem(owner, info, quest and quest.isQuestItem, bag, slot)
 end
 
-function Menu:OpenItem(owner, info, isQuest)
+function Menu:OpenItem(owner, info, isQuest, bag, slot)
     if not host:Get("categoryMenu") then return end
     local itemID = info and info.itemID
     if not (itemID and MenuUtil and MenuUtil.CreateContextMenu) then return end
     local pinned = C.PinFor(itemID)
     local current = C.Classify(info, isQuest)
     MenuUtil.CreateContextMenu(owner, function(_, root)
+        local row = bag and BazTrade and BazTrade.ItemMenu and BazTrade:MarketStack(bag,slot)
+        if row then
+            BazTrade:ItemMenu(root,row)
+            root:CreateButton("Review vendor list", function() BazTrade:OpenVendor() end)
+            root:CreateDivider()
+        end
         root:CreateTitle("Move to category")
         for _, key in ipairs(Choices()) do
             root:CreateRadio(C.Name(key), function() return key == current end, function()

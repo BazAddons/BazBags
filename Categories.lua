@@ -103,6 +103,9 @@ end
 local function Custom() return host:Get("custom") or {} end
 
 function C.Name(key)
+    if key == "tradeVendor" and BazTrade then return "Vendor" end
+    if key == "tradeAuction" and BazTrade then return "Auction" end
+    if key == "tradeBank" and BazTrade then return "Bank" end
     if C.NAMES[key] then return C.NAMES[key] end
     for _, entry in ipairs(Custom()) do
         if entry.key == key then return entry.name end
@@ -163,6 +166,16 @@ function C.IsCustom(key) return C.NAMES[key] == nil and C.Name(key) ~= nil end
 function C.Groups()
     local groups = {}
     for _, entry in ipairs(Custom()) do groups[#groups + 1] = { category = entry.key } end
+    if BazTrade and BazTrade.IsVendorSlot then
+        if BazTrade.BagCategory and BazTrade:Get("groups") then
+            groups[#groups + 1] = {
+                section = "bazTrade", label = "BazTrade", dynamic = true,
+                categories = { "tradeAuction", "tradeVendor", "tradeBank" },
+            }
+        else
+            groups[#groups + 1] = { category = "tradeVendor", dynamic = true }
+        end
+    end
     for _, group in ipairs(C.LAYOUT) do groups[#groups + 1] = group end
     return groups
 end

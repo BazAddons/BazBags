@@ -15,18 +15,42 @@ local spells = {
     { key = "disenchant", id = 13262, label = "Disenchant", hint = "Destroys the selected item. Click, then choose equipment in your bags." },
 }
 
-local function MakeButton(frame, spell, size)
-    local button = CreateFrame("Button", nil, frame, "InsecureActionButtonTemplate")
-    button:RegisterForClicks("LeftButtonUp")
-    button:SetAttribute("useOnKeyDown", false)
-    button:SetAttribute("type1", "spell")
-    button:SetAttribute("spell1", spell.id)
+local function SkinTool(button, size)
     button:SetSize(size, size)
     host.Window.ToolSlot(button, size)
     button:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
     button:SetPushedTexture("Interface\\Buttons\\UI-Quickslot-Depress")
     button:GetHighlightTexture():AddMaskTexture(button.slotMask)
     button:GetPushedTexture():AddMaskTexture(button.slotMask)
+end
+
+local function TradeButton(frame, size)
+    local button = CreateFrame("Button", "BazBagsTradeButton", frame)
+    SkinTool(button, size)
+    button.icon:SetTexture(133784)
+    button:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine("BazTrade", 1, .82, 0)
+        GameTooltip:AddLine(BazTrade.atAH and "Open the BazTrade auction tab." or "Click to open or close BazTrade.", 1, 1, 1)
+        GameTooltip:Show()
+    end)
+    button:SetScript("OnLeave", function(self)
+        if GameTooltip:IsOwned(self) then GameTooltip:Hide() end
+    end)
+    button:SetScript("OnClick", function(self)
+        if GameTooltip:IsOwned(self) then GameTooltip:Hide() end
+        BazTrade:ToggleFromBags(frame)
+    end)
+    return button
+end
+
+local function MakeButton(frame, spell, size)
+    local button = CreateFrame("Button", nil, frame, "InsecureActionButtonTemplate")
+    button:RegisterForClicks("LeftButtonUp")
+    button:SetAttribute("useOnKeyDown", false)
+    button:SetAttribute("type1", "spell")
+    button:SetAttribute("spell1", spell.id)
+    SkinTool(button, size)
     button:SetScript("OnDisable", function(self) self.icon:SetDesaturated(true) end)
     button:SetScript("OnEnable", function(self) self.icon:SetDesaturated(false) end)
     button:SetScript("OnEnter", function(self)
@@ -41,7 +65,9 @@ local function MakeButton(frame, spell, size)
 end
 
 function Tools:Layout(frame)
-    if self.hasTool ~= nil then return self.hasTool end
+    local trade = BazTrade and BazTrade.ToggleFromBags and BazTrade:IsReady() or false
+    if self.hasTool ~= nil and self.tradeReady == trade then return self.hasTool end
+    self.tradeReady = trade
     -- Search owns the row height. Anchor the buttons to its right edge so
     -- the visible mask and both search borders share the same centerline.
     local size, gap, inset = frame.search:GetHeight(), 4, 12
@@ -63,6 +89,15 @@ function Tools:Layout(frame)
             if GameTooltip:IsOwned(spell.button) then GameTooltip:Hide() end
             spell.button:Hide()
         end
+    end
+    if trade then
+        frame.tradeButton = frame.tradeButton or TradeButton(frame, size)
+        frame.tradeButton:ClearAllPoints()
+        frame.tradeButton:SetPoint("LEFT", frame.search, "RIGHT", offset + gap, 0)
+        frame.tradeButton:Show()
+        offset = offset + size + gap
+    elseif frame.tradeButton then
+        frame.tradeButton:Hide()
     end
     -- Mirror the portrait clearance. Only widen both margins if the
     -- shortcuts would otherwise reach the outer frame.

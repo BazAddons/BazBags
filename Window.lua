@@ -274,12 +274,18 @@ Window.Family = Family
 local function Categorize(items, free, pouch, ownCategory, entry)
     local info, quest = entry.info, entry.quest
     local key = C.Classify(info, quest and quest.isQuestItem)
+    if not entry.saved and info and BazTrade and BazTrade.IsVendorSlot and BazTrade:IsVendorSlot(entry.bag,entry.slot) then
+        key = "tradeVendor"
+    elseif not entry.saved and info and BazTrade and BazTrade.BagCategory and not C.PinFor(info.itemID) then
+        local destination = BazTrade:BagCategory(entry.bag,entry.slot)
+        if destination == "tradeAuction" or destination == "tradeBank" then key = destination end
+    end
     if key == "empty" then
         table.insert(pouch and pouch.free or free, entry)
     elseif not host:Get("groupItems") and key ~= "hidden" then
         items.all = items.all or {}
         table.insert(items.all, entry)
-    elseif pouch and ownCategory and not C.PinFor(info.itemID) then
+    elseif pouch and ownCategory and key ~= "tradeVendor" and key ~= "tradeBank" and key ~= "tradeAuction" and not C.PinFor(info.itemID) then
         table.insert(pouch.items, entry)
     else
         items[key] = items[key] or {}

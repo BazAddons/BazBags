@@ -124,6 +124,7 @@ local function checkFrame(owner, size)
     assert(trim:GetWidth() == size * 64 / 37 and trim:GetHeight() == trim:GetWidth() and select(5, trim:GetPoint()) == -size / 37)
 end
 local function checkRow(shown)
+    assert(not f.tradeButton, "BazTrade shortcut requires BazTrade")
     local search = f.search
     local point, parent, relative, x, y = search:GetPoint(search:GetNumPoints())
     assert(not f.sort and search:GetHeight() == 20 and point == "TOPRIGHT" and parent == f and relative == point)
